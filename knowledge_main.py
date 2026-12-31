@@ -76,9 +76,6 @@ def ALICE(query):
                 calculate = calc(user_input)
                 return calculate
 
-            elif "weather" in user_input or "temperature" in user_input or "climate" in user_input:
-                weather = get_weather("52e874f99f88a68005c1078f7250ae2d", "Mumbai")
-                return weather
 
             elif "internet speed" in user_input:
                 internet_speed = perform_speedtest()

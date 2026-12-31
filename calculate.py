@@ -7,8 +7,7 @@ import wolframalpha
 
 # Function to query WolframAlpha API for arithmetic operations
 def wolf_ram_alpha(query):
-    # WolframAlpha API key
-    apikey = "V8RY44-UU5T8A624H"
+   
     # Create a client for querying WolframAlpha
     requester = wolframalpha.Client(apikey)
     # Query the WolframAlpha API with the given query
