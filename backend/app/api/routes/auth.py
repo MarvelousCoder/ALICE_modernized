@@ -8,20 +8,25 @@ from sqlalchemy.orm import Session
 from app.core.security import create_token, password_hash, read_token
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.auth import Credentials, TokenOut, UserOut
+from app.schemas.auth import Credentials, TokenOut, UserOut, RegisterIn
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 bearer = HTTPBearer()
 
 
 @router.post("/register", response_model=UserOut, status_code=201)
-def register(data: Credentials, db: Session = Depends(get_db)):
-    user = User(username=data.username.lower(), password_hash=password_hash.hash(data.password))
+def register(data: RegisterIn, db: Session = Depends(get_db)):
+    user = User(
+        full_name=data.full_name,
+        email=data.email.lower(),
+        username=data.username.lower(),
+        password_hash=password_hash.hash(data.password),
+    )
     db.add(user)
     try:
         db.commit()
     except IntegrityError:
-        raise HTTPException(409, "Username already taken")
+        raise HTTPException(409, "Username or email already taken")
     return user
 
 

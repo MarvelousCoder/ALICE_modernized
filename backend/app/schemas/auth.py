@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, EmailStr, Field, StringConstraints
 
 
 class Credentials(BaseModel):
@@ -6,9 +8,15 @@ class Credentials(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
+class RegisterIn(Credentials):
+    full_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
+    email: EmailStr
+
 class UserOut(BaseModel):
     id: int
+    full_name: str
     username: str
+    email: str
 
 
 class TokenOut(BaseModel):

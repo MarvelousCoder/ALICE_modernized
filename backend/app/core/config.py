@@ -16,3 +16,5 @@ DATABASE_URL = URL.create(
 )
 SECRET_KEY = os.environ["SECRET_KEY"]
 TOKEN_MINUTES = 60 * 8
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+LLM_MODELS = os.getenv("LLM_MODELS", "z-ai/glm-5.3:free,google/gemma-4-31b-it:free,openrouter/free").split(",")
