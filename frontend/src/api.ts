@@ -1,9 +1,9 @@
 export type User = { id: number; full_name: string; username: string; email: string }
 
-export async function api<T>(path: string, body?: object): Promise<T> {
+export async function api<T>(path: string, body?: object, method = body ? 'POST' : 'GET' ): Promise<T> {
     const token = localStorage.getItem('token')
     const response = await fetch(`/api${path}`, {
-        method: body ? 'POST' : 'GET',
+        method,
         headers: {
             'Content-Type': 'application/json',
             ...(token && { Authorization: `Bearer ${token}` }),
@@ -12,6 +12,7 @@ export async function api<T>(path: string, body?: object): Promise<T> {
     }).catch(() => null)
 
     const data = await response?.json().catch(() => null)
+    if (response?.status === 204) return undefined as T
     if (response?.ok && data) return data as T
 
     const detail = data?.detail

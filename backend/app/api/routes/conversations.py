@@ -6,7 +6,7 @@ from app.api.routes.auth import current_user
 from app.db.session import get_db
 from app.models.chat import Conversation, Message
 from app.models.user import User
-from app.schemas.chat import ChatIn, ChatOut, ConversationOut, MessageOut
+from app.schemas.chat import ChatIn, ChatOut, ConversationOut, MessageOut, RenameIn
 from app.services.assistant_orchestrator import get_reply
 
 router = APIRouter(prefix="/api", tags=["chat"])
@@ -54,6 +54,14 @@ def list_messages(conversation_id: int, user: User = Depends(current_user), db: 
     own_conversation(db, conversation_id, user)
     return messages_of(db, conversation_id)
 
+@router.patch("/conversations/{conversation_id}", response_model=ConversationOut)
+def rename_conversation(
+    conversation_id: int, data: RenameIn, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
+    conversation = own_conversation(db, conversation_id, user)
+    conversation.title = data.title
+    db.commit()
+    return conversation
 
 @router.delete("/conversations/{conversation_id}", status_code=204)
 def delete_conversation(conversation_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):

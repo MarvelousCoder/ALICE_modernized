@@ -15,6 +15,9 @@ class ChatOut(BaseModel):
     action: str | None = None
 
 
+class RenameIn(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
 class ConversationOut(BaseModel):
     id: int
     title: str
