@@ -9,6 +9,7 @@ from app.models.user import User
 from app.schemas.chat import ChatIn, ChatOut, ConversationOut, MessageOut, RenameIn
 from app.services.assistant_orchestrator import get_reply
 from app.services.notes import handle_note
+from app.services.reminders import handle_reminder
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
@@ -36,7 +37,11 @@ def chat(data: ChatIn, user: User = Depends(current_user), db: Session = Depends
 
     history = [{"role": m.role, "content": m.content} for m in messages_of(db, conversation.id)[-10:]]
     history.append({"role": "user", "content": data.message})
-    reply, source, action = handle_note(db, user.id, data.message) or get_reply(history)
+    reply, source, action = (
+        handle_note(db, user.id, data.message)
+        or handle_reminder(db, user.id, data.message)
+        or get_reply(history)
+    )
 
     db.add(Message(conversation_id=conversation.id, role="user", content=data.message))
     db.add(Message(conversation_id=conversation.id, role="assistant", content=reply, source=source))
