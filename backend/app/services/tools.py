@@ -2,6 +2,7 @@ import ast
 import operator
 import re
 from datetime import datetime, timedelta, timezone
+from urllib.parse import quote_plus
 
 from app.services.knowledge_fallback import find_answer
 
@@ -9,6 +10,32 @@ IST = timezone(timedelta(hours=5, minutes=30))
 OPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 WORDS = {"% of": "/100*", "percent of": "/100*", "multiplied by": "*", "divided by": "/",
          "times": "*", "plus": "+", "minus": "-", "x": "*", "×": "*", "÷": "/"}
+
+SITES = {"youtube": "https://www.youtube.com", "gmail": "https://mail.google.com",
+         "github": "https://github.com", "google": "https://www.google.com",
+         "maps": "https://www.google.com/maps", "google maps": "https://www.google.com/maps"}
+SEARCHES = {"google": ("Google", "https://www.google.com/search?q="),
+            "youtube": ("YouTube", "https://www.youtube.com/results?search_query="),
+            "maps": ("Maps", "https://www.google.com/maps/search/?api=1&query=")}
+ALIASES = {"calc": "calculator", "files": "file explorer", "explorer": "file explorer",
+           "windows settings": "settings", "snip": "snipping tool", "alarms": "clock",
+           "vs code": "visual studio code", "vscode": "visual studio code"}
+
+
+def web_action(command: str) -> tuple[str, str, str] | None:
+    site = query = None
+    if m := re.fullmatch(r"(?:search )(google maps|google|youtube|maps) for (.+)", command):
+        site, query = m[1], m[2]
+    elif m := re.fullmatch(r"search (?:for )?(.+) on (google maps|google|youtube|maps)", command):
+        query, site = m[1], m[2]
+    elif m := re.fullmatch(r"play (.+) on youtube", command):
+        site, query = "youtube", m[1]
+    elif m := re.fullmatch(r"(?:show|find) (?:me )?(.+) (?:on|in) (?:google )?maps", command):
+        site, query = "maps", m[1]
+    if not query:
+        return None
+    name, url = SEARCHES[site.removeprefix("google ")]
+    return f"Press Open to see {name} results for {query}.", "action", url + quote_plus(query)
 
 
 def evaluate(node):
@@ -45,8 +72,15 @@ def use_tool(message: str) -> tuple[str, str, str | None] | None:
         if reply := find_answer("who made you"):
             return reply, "local", None
 
-    if match := re.fullmatch(r"(?:please |can you )?(?:open|launch) (?:the |my )?(.+?)(?: app)?(?: please)?", text):
-        app = match[1]
+    command = re.sub(r"^(?:(?:please|can you) )+", "", text).removesuffix(" please")
+    command = command.replace("you tube", "youtube")
+    if result := web_action(command):
+        return result
+
+    if match := re.fullmatch(r"(?:open|launch) (?:the |my )?(.+?)(?: app)?", command):
+        app = ALIASES.get(match[1], match[1])
+        if app in SITES:
+            return f"Press Open to visit {app}.", "action", SITES[app]
         if len(app) <= 40 and len(app.split()) <= 4:
             return f"Press Open to launch {app}.", "action", app
 
