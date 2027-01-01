@@ -3,6 +3,7 @@ import { api, type User } from './api'
 import VoiceMark from './VoiceMark'
 import { useVoice } from './useVoice'
 import OpenButton from './OpenButton'
+import ConversationDialog from './ConversationDialog'
 
 type Message = { role: string; content: string; source: string | null; action?: string | null }
 type Conversation = { id: number; title: string }
@@ -18,6 +19,7 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
     const [pending, setPending] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [dialog, setDialog] = useState<{ mode: 'rename' | 'delete'; target: Conversation } | null>(null)
     const end = useRef<HTMLDivElement>(null)
     const [readAloud, setReadAloud] = useState(true)
     const voice = useVoice()
@@ -55,9 +57,8 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
         }
     }
 
-    async function rename(c: Conversation) {
-        const title = window.prompt('Rename conversation', c.title)?.trim().slice(0, 80)
-        if (!title) return
+    async function rename(c: Conversation, title: string) {
+        setDialog(null)
         setError('')
         try {
             await api(`/conversations/${c.id}`, { title }, 'PATCH')
@@ -68,7 +69,7 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
     }
 
     async function remove(c: Conversation) {
-        if (!window.confirm(`Delete "${c.title}"? This cannot be undone.`)) return
+        setDialog(null)
         setError('')
         try {
             await api(`/conversations/${c.id}`, undefined, 'DELETE')
@@ -125,10 +126,10 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
                             >
                                 {c.title}
                             </button>
-                            <button onClick={() => rename(c)} disabled={locked} aria-label={`Rename ${c.title}`} title="Rename" className="cursor-pointer px-1.5 hover:text-amber">
+                            <button onClick={() => setDialog({ mode: 'rename', target: c })} disabled={locked} aria-label={`Rename ${c.title}`} title="Rename" className="cursor-pointer px-1.5 hover:text-amber">
                                 ✎
                             </button>
-                            <button onClick={() => remove(c)} disabled={locked} aria-label={`Delete ${c.title}`} title="Delete" className="cursor-pointer px-1.5 pr-3 hover:text-red-300">
+                            <button onClick={() => setDialog({ mode: 'delete', target: c })} disabled={locked} aria-label={`Delete ${c.title}`} title="Delete" className="cursor-pointer px-1.5 pr-3 hover:text-red-300">
                                 ✕
                             </button>
                         </div>
@@ -223,6 +224,14 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
                     </div>
                 </div>
             </main>
+            {dialog && (
+                <ConversationDialog
+                    mode={dialog.mode}
+                    title={dialog.target.title}
+                    onCancel={() => setDialog(null)}
+                    onConfirm={(title) => (dialog.mode === 'rename' ? rename(dialog.target, title) : remove(dialog.target))}
+                />
+            )}
         </div>
     )
 }
