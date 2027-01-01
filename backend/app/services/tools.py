@@ -74,6 +74,9 @@ def use_tool(message: str) -> tuple[str, str, str | None] | None:
 
     command = re.sub(r"^(?:(?:please|can you) )+", "", text).removesuffix(" please")
     command = command.replace("you tube", "youtube")
+    if re.fullmatch(r"(?:take|click|capture) (?:a |an |my )?(?:ss|s s|photo|picture|pic|selfie|snapshot)", command):
+        return "Opening the camera. Get ready.", "action", "capture"
+
     if result := web_action(command):
         return result
 
