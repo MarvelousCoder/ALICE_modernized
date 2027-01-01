@@ -35,12 +35,12 @@ def chat(data: ChatIn, user: User = Depends(current_user), db: Session = Depends
 
     history = [{"role": m.role, "content": m.content} for m in messages_of(db, conversation.id)[-10:]]
     history.append({"role": "user", "content": data.message})
-    reply, source = get_reply(history)
+    reply, source, action = get_reply(history)
 
     db.add(Message(conversation_id=conversation.id, role="user", content=data.message))
     db.add(Message(conversation_id=conversation.id, role="assistant", content=reply, source=source))
     db.commit()
-    return ChatOut(conversation_id=conversation.id, reply=reply, source=source)
+    return ChatOut(conversation_id=conversation.id, reply=reply, source=source, action=action)
 
 
 @router.get("/conversations", response_model=list[ConversationOut])

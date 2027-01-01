@@ -161,12 +161,13 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type User } from './api'
 import VoiceMark from './VoiceMark'
 import { useVoice } from './useVoice'
+import OpenButton from './OpenButton'
 
-type Message = { role: string; content: string; source: string | null }
+type Message = { role: string; content: string; source: string | null; action?: string | null }
 type Conversation = { id: number; title: string }
-type Reply = { conversation_id: number; reply: string; source: string }
+type Reply = { conversation_id: number; reply: string; source: string; action?: string | null }
 
-const labels: Record<string, string> = { llm: 'AI answer', local: 'Saved answer', error: 'Unavailable' }
+const labels: Record<string, string> = { llm: 'AI answer', local: 'Saved answer', error: 'Unavailable', tool: 'Local tool', action: 'Action' }
 
 export default function Chat({ user, onLogout }: { user: User; onLogout: () => void }) {
     const [conversations, setConversations] = useState<Conversation[]>([])
@@ -224,7 +225,7 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
             setMessages((old) => [
                 ...old,
                 { role: 'user', content: text, source: null },
-                { role: 'assistant', content: data.reply, source: data.source },
+                { role: 'assistant', content: data.reply, source: data.source, action: data.action },
             ])
             if (readAloud) voice.speak(data.reply)
             if (currentId === null) {
@@ -282,6 +283,7 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
                         {shown.map((m, i) => (
                             <div key={i} className={`motion-safe:animate-enter ${m.role === 'user' ? 'ml-auto w-fit max-w-[85%] rounded-2xl bg-panel px-4 py-2.5' : ''}`}>
                                 <p className="whitespace-pre-wrap wrap-break-word">{m.content}</p>
+                                {m.action && <OpenButton app={m.action} />}
                                 {m.role === 'assistant' && (
                                     <div className="mt-1 flex gap-3 text-xs text-muted">
                                         <span>{labels[m.source ?? ''] ?? m.source}</span>

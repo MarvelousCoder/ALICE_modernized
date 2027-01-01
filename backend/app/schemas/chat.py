@@ -12,6 +12,7 @@ class ChatOut(BaseModel):
     conversation_id: int
     reply: str
     source: str
+    action: str | None = None
 
 
 class ConversationOut(BaseModel):
