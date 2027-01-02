@@ -40,7 +40,7 @@ export default function ConversationDialog({ mode, title, onCancel, onConfirm }:
                     <button type="button" onClick={onCancel} autoFocus={mode === 'delete'} className="cursor-pointer rounded-lg px-4 py-2.5 hover:bg-line">
                         Cancel
                     </button>
-                    <button className={mode === 'delete' ? 'cursor-pointer rounded-lg bg-red-400 px-4 py-2.5 font-semibold text-graphite hover:brightness-110' : 'btn'}>
+                    <button className={mode === 'delete' ? 'cursor-pointer rounded-lg bg-red-600 px-4 py-2.5 font-semibold text-white hover:brightness-110' : 'btn'}>
                         {mode === 'delete' ? 'Delete' : 'Save'}
                     </button>
                 </div>

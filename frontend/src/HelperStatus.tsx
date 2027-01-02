@@ -22,7 +22,7 @@ export default function HelperStatus() {
             <span role="status" className="text-muted">
                 {connected ? '● Helper connected' : '○ Helper not connected'}
             </span>
-            {!connected && <a href={DOWNLOAD} className="text-amber underline">Download for Windows</a>}
+            {!connected && <a href={DOWNLOAD} className="text-link underline">Download for Windows</a>}
         </div>
     )
 }

@@ -1,28 +1,44 @@
 @import "tailwindcss";
 @import "@fontsource-variable/bricolage-grotesque";
 
-@theme {
+@theme inline {
   --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --color-graphite: #1d1f22;
-  --color-panel: #26292d;
-  --color-line: #3d4147;
-  --color-paper: #f1efe9;
-  --color-muted: #a9aaa6;
-  --color-amber: #e8a93c;
-
+  --color-graphite: var(--bg);
+  --color-panel: var(--card);
+  --color-line: var(--edge);
+  --color-paper: var(--fg);
+  --color-muted: var(--soft);
+  --color-amber: #f97316;
+  --color-link: var(--accent-text);
   --animate-voice: voice 0.9s ease-in-out infinite;
-  --animate-enter: enter 0.25s ease-out;
+  --animate-enter: enter 0.35s ease-out;
+  --animate-drift: drift 16s ease-in-out infinite alternate;
   @keyframes voice { 50% { transform: scaleY(0.35); } }
-  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes drift { to { transform: translate(8vw, 6vh) scale(1.15); } }
 }
 
 @layer base {
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --bg: #0f0e0d; --card: #1a1816; --edge: #3a3530;
+    --fg: #f5f1ea; --soft: #b0a89e; --accent-text: #fb923c;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #faf7f2; --card: #ffffff; --edge: #d9d1c7;
+    --fg: #1c1917; --soft: #625b54; --accent-text: #c2410c;
+  }
   body { @apply bg-graphite font-sans text-paper antialiased; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-amber; }
 }
 
 @layer components {
   .field { @apply w-full rounded-lg border border-line bg-graphite px-3.5 py-2.5 transition-colors placeholder:text-muted/60 hover:border-muted focus:border-amber; }
-  .btn { @apply cursor-pointer rounded-lg bg-amber px-4 py-2.5 font-semibold text-graphite transition hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70; }
+  .btn { @apply cursor-pointer rounded-lg bg-amber px-4 py-2.5 font-semibold text-stone-900 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70; }
 }
+
+/* Theme switch: cross-fade the whole page at once */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.25s; }
+.theme-switching * { transition: none !important; }

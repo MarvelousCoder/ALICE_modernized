@@ -20,7 +20,7 @@ export default function Reminders() {
     if (!alerts.length) return null
 
     return (
-        <div role="alert" className="fixed inset-x-4 top-4 z-50 mx-auto max-w-md rounded-lg border border-amber-500 bg-neutral-900 p-4 text-neutral-100">
+        <div role="alert" className="fixed inset-x-4 top-4 z-50 mx-auto max-w-md rounded-lg border border-amber bg-panel p-4 text-paper shadow-2xl motion-safe:animate-enter">
             {alerts.map((task, index) => (
                 <p key={index} className="wrap-anywhere">Reminder: {task}</p>
             ))}
