@@ -42,3 +42,18 @@
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: 0.25s; }
 .theme-switching * { transition: none !important; }
+
+@layer components {
+  .markdown { @apply space-y-3; }
+  .markdown :is(h1, h2, h3, h4) { @apply font-bold; }
+  .markdown h1 { @apply text-xl; }
+  .markdown h2 { @apply text-lg; }
+  .markdown ul { @apply list-disc space-y-1 pl-5; }
+  .markdown ol { @apply list-decimal space-y-1 pl-5; }
+  .markdown a { @apply text-link underline; }
+  .markdown blockquote { @apply border-l-4 border-amber pl-3 text-muted; }
+  .markdown code { @apply rounded bg-graphite px-1.5 py-0.5 font-mono text-sm; }
+  .markdown pre { @apply overflow-x-auto rounded-xl border border-line bg-graphite p-3; }
+  .markdown pre code { @apply bg-transparent p-0; }
+  .markdown :is(th, td) { @apply border border-line px-3 py-1.5 text-left; }
+}

@@ -46,8 +46,15 @@ export function useVoice() {
     function speak(text: string) {
         if (!window.speechSynthesis) return
         stopSpeaking()
+        // Do not read formatting symbols or whole code blocks aloud
+        const plain = text
+            .replace(/```[\s\S]*?```/g, ' The code is shown on screen. ')
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/^\s*(#{1,6}|>|[-*+])\s+|\*\*|__|`/gm, '')
+            .replace(/^[|\s:-]+$/gm, '')
+            .replace(/\|/g, ' ')
         // One sentence at a time: some browsers cut off long utterances
-        for (const sentence of text.match(/[^.!?\n]+[.!?]*/g) ?? []) {
+        for (const sentence of plain.match(/[^.!?\n]+[.!?]*/g) ?? []) {
             const utterance = new SpeechSynthesisUtterance(sentence)
             const done = () => {
                 if (latest.current === utterance) setSpeaking(false)
