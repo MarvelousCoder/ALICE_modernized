@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 
-DEPLOYED_ORIGIN = ""  # set to the live website address before the final build
+DEPLOYED_ORIGIN = "https://alicemodernized.vercel.app/"  # set to the live website address before the final build
 ORIGINS = ["http://localhost:5173"]
 if DEPLOYED_ORIGIN:
     ORIGINS.append(DEPLOYED_ORIGIN.rstrip("/"))
