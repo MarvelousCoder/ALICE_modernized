@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { femaleUtterance } from './useVoice'
 
 export default function Reminders() {
     const [alerts, setAlerts] = useState<string[]>([])
@@ -10,7 +11,7 @@ export default function Reminders() {
             if (!due.length) return
             setAlerts((old) => [...old, ...due])
             due.forEach((task) => {
-                speechSynthesis.speak(new SpeechSynthesisUtterance(`Reminder: ${task}`))
+                speechSynthesis.speak(femaleUtterance(`Reminder: ${task}`))
                 if (window.Notification?.permission === 'granted') new Notification('ALICE reminder', { body: task })
             })
         }, 5000)

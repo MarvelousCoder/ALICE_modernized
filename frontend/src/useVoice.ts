@@ -22,6 +22,25 @@ const problems: Record<string, string> = {
     network: 'Voice recognition needs internet. You can type instead.',
 }
 
+// Browsers do not report a voice's gender, so match known female voices by name, best first
+const femaleVoices = ['neerja', 'heera', 'google uk english female', 'aria', 'jenny', 'zira', 'samantha', 'female']
+
+// Chrome loads its voice list late, so ask for it early
+window.speechSynthesis?.getVoices()
+
+export function femaleUtterance(text: string) {
+    const utterance = new SpeechSynthesisUtterance(text)
+    const voices = window.speechSynthesis.getVoices()
+    const voice = femaleVoices
+        .map((name) => voices.find((v) => v.lang.startsWith('en') && v.name.toLowerCase().includes(name)))
+        .find(Boolean)
+    if (voice) {
+        utterance.voice = voice
+        utterance.lang = voice.lang
+    }
+    return utterance
+}
+
 export function useVoice() {
     const [listening, setListening] = useState(false)
     const [speaking, setSpeaking] = useState(false)
@@ -55,7 +74,7 @@ export function useVoice() {
             .replace(/\|/g, ' ')
         // One sentence at a time: some browsers cut off long utterances
         for (const sentence of plain.match(/[^.!?\n]+[.!?]*/g) ?? []) {
-            const utterance = new SpeechSynthesisUtterance(sentence)
+            const utterance = femaleUtterance(sentence)
             const done = () => {
                 if (latest.current === utterance) setSpeaking(false)
             }
