@@ -1,5 +1,13 @@
+
+
 """Runs on the user's own PC and opens apps for the ALICE web page."""
+import ctypes
+import logging
 import os
+import socket
+import sys
+import threading
+import webbrowser
 from datetime import datetime
 from pathlib import Path
 
@@ -86,6 +94,70 @@ async def save_capture(request: Request):
     return {"saved": str(path)}
 
 
+LOG_FILE = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "ALICE" / "helper.log"
+
+
+def draw_icon():
+    """The ALICE logo: an orange speech bubble with voice bars."""
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((10, 22, 246, 214), radius=54, fill="#f97316")
+    draw.polygon([(58, 200), (58, 252), (120, 210)], fill="#f97316")
+    for x, half in ((72, 20), (110, 46), (148, 32), (186, 20)):
+        draw.rounded_rectangle((x - 11, 118 - half, x + 11, 118 + half), radius=11, fill="#1c1917")
+    return image
+
+
+def message_box(text: str):
+    ctypes.windll.user32.MessageBoxW(None, text, "ALICE Helper", 0x40)
+
+
+def main():
+    import pystray
+
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(filename=LOG_FILE, level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+
+    connection = socket.socket()
+    try:
+        connection.bind(("127.0.0.1", 8765))
+    except OSError:
+        message_box("ALICE Helper is already running. Look for its icon near the clock.")
+        return
+
+    # log_config=None: without a terminal, uvicorn's default logging would crash
+    server = uvicorn.Server(uvicorn.Config(app, log_config=None))
+    thread = threading.Thread(target=server.run, kwargs={"sockets": [connection]}, daemon=True)
+
+    def open_alice():
+        webbrowser.open(DEPLOYED_ORIGIN or "http://localhost:5173")
+
+    def quit_helper(icon):
+        server.should_exit = True
+        icon.stop()
+
+    def start(icon):
+        icon.visible = True
+        thread.start()
+        icon.notify("ALICE Helper is running.", "ALICE")
+
+    menu = pystray.Menu(
+        pystray.MenuItem("Open ALICE", open_alice, default=True),
+        pystray.MenuItem("Quit", quit_helper),
+    )
+    pystray.Icon("alice", draw_icon(), "ALICE Helper", menu).run(setup=start)
+    thread.join(timeout=5)
+
+
 if __name__ == "__main__":
-    print("ALICE Helper is running. Keep this window open; close it to stop.")
-    uvicorn.run(app, host="127.0.0.1", port=8765)
+    if "--make-icon" in sys.argv:
+        Path("build").mkdir(exist_ok=True)
+        draw_icon().save("build/alice.ico")
+    else:
+        try:
+            main()
+        except Exception:
+            logging.exception("ALICE Helper stopped")
+            message_box(f"ALICE Helper could not start. Details are in {LOG_FILE}")
