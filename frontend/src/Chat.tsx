@@ -4,6 +4,7 @@ import VoiceMark from './VoiceMark'
 import { useVoice } from './useVoice'
 import OpenButton from './OpenButton'
 import ConversationDialog from './ConversationDialog'
+import HelperStatus from './HelperStatus'
 
 type Message = { role: string; content: string; source: string | null; action?: string | null }
 type Conversation = { id: number; title: string }
@@ -135,6 +136,7 @@ export default function Chat({ user, onLogout }: { user: User; onLogout: () => v
                         </div>
                     ))}
                 </nav>
+                <HelperStatus />
                 <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate text-muted">{user.full_name}</span>
                     <button className="cursor-pointer text-amber" onClick={onLogout}>Log out</button>

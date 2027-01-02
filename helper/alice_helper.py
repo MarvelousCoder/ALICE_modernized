@@ -1,6 +1,6 @@
 """Runs on the user's own PC and opens apps for the ALICE web page."""
-from datetime import datetime
 import os
+from datetime import datetime
 from pathlib import Path
 
 import uvicorn
@@ -9,7 +9,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 
+DEPLOYED_ORIGIN = ""  # set to the live website address before the final build
 ORIGINS = ["http://localhost:5173"]
+if DEPLOYED_ORIGIN:
+    ORIGINS.append(DEPLOYED_ORIGIN.rstrip("/"))
 if extra := os.getenv("ALICE_ORIGIN"):
     ORIGINS.append(extra.rstrip("/"))
 
@@ -32,7 +35,7 @@ START_MENUS = [
 CAPTURES = Path.home() / "Pictures" / "ALICE" / "Captures"
 
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["POST"], allow_headers=["Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 
@@ -51,6 +54,11 @@ def find_target(name: str) -> str | None:
     return shortcuts[min(matches, key=len)] if matches else None
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 @app.post("/open")
 def open_app(data: OpenIn, request: Request):
     if request.headers.get("origin") not in ORIGINS:
@@ -63,6 +71,7 @@ def open_app(data: OpenIn, request: Request):
     except OSError:
         raise HTTPException(500, f"Windows could not open {data.app}")
     return {"opened": data.app}
+
 
 @app.post("/capture")
 async def save_capture(request: Request):
@@ -77,6 +86,6 @@ async def save_capture(request: Request):
     return {"saved": str(path)}
 
 
-
 if __name__ == "__main__":
+    print("ALICE Helper is running. Keep this window open; close it to stop.")
     uvicorn.run(app, host="127.0.0.1", port=8765)
